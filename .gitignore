@@ -10,3 +10,25 @@ CLAUDE.md
 .cursor/
 .aider*
 .clinerules
+
+# Environment files
+.env
+*.env
+
+# Logs
+*.log
+
+# Database data
+mysql-data/
+postgres-data/
+
+# OpenMRS runtime data
+openmrs-data/
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

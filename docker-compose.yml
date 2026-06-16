@@ -6,7 +6,7 @@ services:
       - frontend
       - backend
     ports:
-      - "80:80"
+      - "8080:80"
 
   frontend:
     image: openmrs/openmrs-reference-application-3-frontend:${TAG:-qa}
@@ -59,6 +59,32 @@ services:
     volumes:
       - db-data:/var/lib/mysql
 
+  sync-agent:
+      build: ./sync
+      container_name: openmrs-sync
+      depends_on:
+        db:
+          condition: service_healthy
+      environment:
+        # Local database (connects to the 'db' service on the Docker network)
+        LOCAL_DB_HOST: db
+        LOCAL_DB_PORT: 3306
+        LOCAL_DB_USER: root
+        LOCAL_DB_PASS: ${MYSQL_ROOT_PASSWORD:-openmrs}
+        LOCAL_DB_NAME: openmrs
+        # Cloud database (values come from your .env file)
+        CLOUD_DB_HOST: ${CLOUD_DB_HOST}
+        CLOUD_DB_PORT: ${CLOUD_DB_PORT:-45841}
+        CLOUD_DB_USER: ${CLOUD_DB_USER}
+        CLOUD_DB_PASS: ${CLOUD_DB_PASSWORD}
+        CLOUD_DB_NAME: ${CLOUD_DB_NAME:-openmrs_backup}
+        # Set timezone to Cameroon so log timestamps are readable
+        TZ: Africa/Douala
+      volumes:
+        - sync_logs:/var/log
+      restart: unless-stopped
+
 volumes:
   openmrs-data: ~
   db-data: ~
+  sync_logs: ~
